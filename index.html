@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIBE • Music</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+        
+        :root {
+            --primary: #ff00aa;
+            --dark: #0a0a0a;
+            --gray: #1a1a1a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 20px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: var(--primary);
+        }
+        
+        nav a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover {
+            color: white;
+        }
+        
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)), 
+                        url('https://picsum.photos/id/1015/1920/1080') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        
+        .hero p {
+            font-size: 1.4rem;
+            color: #ddd;
+            margin-bottom: 40px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 16px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(255, 0, 170, 0.4);
+        }
+        
+        section {
+            padding: 100px 5%;
+        }
+        
+        h2 {
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 60px;
+            font-weight: 600;
+        }
+        
+        /* Music Player */
+        .player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #111;
+            border-top: 1px solid #333;
+            padding: 12px 5%;
+            display: flex;
+            align-items: center;
+            z-index: 2000;
+            gap: 20px;
+        }
+        
+        .now-playing {
+            display: flex;
+            align-items: center;
+            width: 300px;
+        }
+        
+        .now-playing img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+        
+        .track-info h4 {
+            font-size: 1rem;
+        }
+        
+        .track-info p {
+            font-size: 0.85rem;
+            color: #888;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .control-buttons button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .control-buttons button:hover {
+            color: var(--primary);
+        }
+        
+        .play-btn {
+            font-size: 2.2rem !important;
+            color: var(--primary);
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .progress {
+            flex: 1;
+            height: 4px;
+            background: #333;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 45%;
+            border-radius: 10px;
+        }
+        
+        .time {
+            font-size: 0.8rem;
+            color: #888;
+            min-width: 40px;
+        }
+        
+        /* Playlist Section */
+        .playlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .playlist-card {
+            background: var(--gray);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .playlist-card:hover {
+            transform: translateY(-15px);
+        }
+        
+        .playlist-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+        
+        .playlist-info {
+            padding: 20px;
+        }
+        
+        .playlist-info h3 {
+            margin-bottom: 8px;
+        }
+        
+        .playlist-info p {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+        
+        /* Trending Songs */
+        .song-list {
+            list-style: none;
+        }
+        
+        .song-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #222;
+            transition: background 0.3s;
+        }
+        
+        .song-item:hover {
+            background: #1f1f1f;
+            padding-left: 20px;
+        }
+        
+        .song-number {
+            width: 40px;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .song-cover {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 0 20px;
+        }
+        
+        .song-title {
+            flex: 1;
+        }
+        
+        .song-title h4 {
+            font-size: 1.1rem;
+        }
+        
+        .song-artist {
+            color: #999;
+        }
+        
+        .song-duration {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            background: #0a0a0a;
+            padding: 60px 5% 30px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .genre-tags {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 60px 0;
+        }
+        
+        .genre-tag {
+            background: #222;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .genre-tag:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">VIBE</div>
+        <nav>
+            <a href="#">Discover</a>
+            <a href="#">Playlists</a>
+            <a href="#">Chart</a>
+            <a href="#">Radio</a>
+            <a href="#">Library</a>
+        </nav>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <input type="text" placeholder="Search songs, artists..." 
+                   style="background: #1a1a1a; border: none; padding: 12px 20px; border-radius: 50px; width: 280px; color: white;">
+            <button style="background: var(--primary); border: none; width: 42px; height: 42px; border-radius: 50%; color: white; cursor: pointer;">♪</button>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Feel the <span style="color: var(--primary);">Vibe</span></h1>
+            <p>Discover new music. Create perfect playlists.<br>Listen without limits.</p>
+            <a href="#" class="btn" onclick="playFeatured()">Start Listening Free</a>
+        </div>
+    </section>
+
+    <!-- Trending Now -->
+    <section>
+        <h2>Trending Now 🔥</h2>
+        
+        <ul class="song-list" id="trending-list">
+            <!-- Populated by JavaScript -->
+        </ul>
+    </section>
+
+    <!-- Genres -->
+    <section style="background: #111;">
+        <h2>Browse by Genre</h2>
+        <div class="genre-tags">
+            <div class="genre-tag" onclick="filterByGenre('Pop')">Pop</div>
+            <div class="genre-tag" onclick="filterByGenre('Hip-Hop')">Hip-Hop</div>
+            <div class="genre-tag" onclick="filterByGenre('Electronic')">Electronic</div>
+            <div class="genre-tag" onclick="filterByGenre('Rock')">Rock</div>
+            <div class="genre-tag" onclick="filterByGenre('R&B')">R&amp;B</div>
+            <div class="genre-tag" onclick="filterByGenre('Indie')">Indie</div>
+            <div class="genre-tag" onclick="filterByGenre('Latin')">Latin</div>
+        </div>
+    </section>
+
+    <!-- Popular Playlists -->
+    <section>
+        <h2>Popular Playlists</h2>
+        <div class="playlist-grid" id="playlist-grid">
+            <!-- Populated by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Music Player -->
+    <div class="player">
+        <div class="now-playing" id="now-playing">
+            <img id="player-cover" src="https://picsum.photos/id/1015/300/300" alt="cover">
+            <div class="track-info">
+                <h4 id="player-title">Blinding Lights</h4>
+                <p id="player-artist">The Weeknd</p>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-buttons">
+                <button>⇄</button>
+                <button>⫸</button>
+                <button class="play-btn" id="play-button" onclick="togglePlay()">▶</button>
+                <button>⫷</button>
+                <button>⇉</button>
+            </div>
+            
+            <div class="progress-container">
+                <span class="time" id="current-time">0:00</span>
+                <div class="progress" onclick="seek(event)">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <span class="time" id="duration">3:22</span>
+            </div>
+        </div>
+        
+        <div style="width: 300px; text-align: right;">
+            <button style="background:none;border:none;color:#aaa;font-size:1.4rem;cursor:pointer;">♡</button>
+            <button style="background:none;border:none;color:#aaa;font-size:1.4rem;cursor:pointer;margin-left:15px;">📋</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 VIBE Music • Made with ❤️ for music lovers</p>
+        <p style="margin-top: 15px; font-size: 0.9rem;">
+            <a href="#" style="color:#666; margin:0 15px; text-decoration:none;">About</a>
+            <a href="#" style="color:#666; margin:0 15px; text-decoration:none;">Careers</a>
+            <a href="#" style="color:#666; margin:0 15px; text-decoration:none;">Help</a>
+            <a href="#" style="color:#666; margin:0 15px; text-decoration:none;">Legal</a>
+        </p>
+    </footer>
+
+    <script>
+        // Sample Songs Data
+        const songs = [
+            {
+                id: 1,
+                title: "Blinding Lights",
+                artist: "The Weeknd",
+                cover: "https://picsum.photos/id/1015/300/300",
+                duration: "3:22",
+                genre: "Pop"
+            },
+            {
+                id: 2,
+                title: "Levitating",
+                artist: "Dua Lipa ft. DaBaby",
+                cover: "https://picsum.photos/id/201/300/300",
+                duration: "3:38",
+                genre: "Pop"
+            },
+            {
+                id: 3,
+                title: "Save Your Tears",
+                artist: "The Weeknd",
+                cover: "https://picsum.photos/id/133/300/300",
+                duration: "3:35",
+                genre: "Pop"
+            },
+            {
+                id: 4,
+                title: "Industry Baby",
+                artist: "Lil Nas X ft. Jack Harlow",
+                cover: "https://picsum.photos/id/237/300/300",
+                duration: "3:32",
+                genre: "Hip-Hop"
+            },
+            {
+                id: 5,
+                title: "Stay",
+                artist: "The Kid LAROI & Justin Bieber",
+                cover: "https://picsum.photos/id/870/300/300",
+                duration: "2:21",
+                genre: "Pop"
+            }
+        ];
+
+        // Sample Playlists
+        const playlists = [
+            {
+                title: "Today's Top Hits",
+                description: "The biggest songs right now",
+                cover: "https://picsum.photos/id/1015/600/600",
+                songs: 45
+            },
+            {
+                title: "RapCaviar",
+                description: "New music from the biggest rappers",
+                cover: "https://picsum.photos/id/201/600/600",
+                songs: 82
+            },
+            {
+                title: "All Out 2010s",
+                description: "The biggest songs of the 2010s",
+                cover: "https://picsum.photos/id/133/600/600",
+                songs: 120
+            },
+            {
+                title: "Chill Hits",
+                description: "Relax and unwind with these vibes",
+                cover: "https://picsum.photos/id/870/600/600",
+                songs: 68
+            }
+        ];
+
+        // Populate Trending Songs
+        function populateTrending() {
+            const container = document.getElementById('trending-list');
+            container.innerHTML = '';
+            
+            songs.forEach((song, index) => {
+                const item = document.createElement('li');
+                item.className = 'song-item';
+                item.innerHTML = `
+                    <span class="song-number">${index + 1}</span>
+                    <img class="song-cover" src="${song.cover}" alt="${song.title}">
+                    <div class="song-title">
+                        <h4>${song.title}</h4>
+                        <p class="song-artist">${song.artist}</p>
+                    </div>
+                    <span class="song-duration">${song.duration}</span>
+                `;
+                item.onclick = () => playSong(song);
+                container.appendChild(item);
+            });
+        }
+
+        // Populate Playlists
+        function populatePlaylists() {
+            const container = document.getElementById('playlist-grid');
+            container.innerHTML = '';
+            
+            playlists.forEach(playlist => {
+                const card = document.createElement('div');
+                card.className = 'playlist-card';
+                card.innerHTML = `
+                    <img src="${playlist.cover}" alt="${playlist.title}">
+                    <div class="playlist-info">
+                        <h3>${playlist.title}</h3>
+                        <p>${playlist.description}</p>
+                        <p style="margin-top:10px; color:#888; font-size:0.9rem;">${playlist.songs} songs</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Music Player Logic
+        let currentSong = songs[0];
+        let isPlaying = false;
+        let progressInterval = null;
+
+        function playSong(song) {
+            currentSong = song;
+            document.getElementById('player-cover').src = song.cover;
+            document.getElementById('player-title').textContent = song.title;
+            document.getElementById('player-artist').textContent = song.artist;
+            
+            // Simulate play
+            isPlaying = true;
+            document.getElementById('play-button').innerHTML = '❚❚';
+            
+            // Simulate progress
+            simulateProgress();
+        }
+
+        function togglePlay() {
+            const playBtn = document.getElementById('play-button');
+            
+            if (isPlaying) {
+                playBtn.innerHTML = '▶';
+                isPlaying = false;
+                clearInterval(progressInterval);
+            } else {
+                playBtn.innerHTML = '❚❚';
+                isPlaying = true;
+                simulateProgress();
+            }
+        }
+
+        function simulateProgress() {
+            clearInterval(progressInterval);
+            let progress = 45;
+            
+            progressInterval = setInterval(() => {
+                progress += 1.2;
+                if (progress > 100) progress = 0;
+                
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+            }, 180);
+        }
+
+        function seek(e) {
+            const progressContainer = e.currentTarget;
+            const rect = progressContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            const percent = (clickX / width) * 100;
+            
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        function playFeatured() {
+            playSong(songs[0]);
+        }
+
+        function filterByGenre(genre) {
+            alert(`Showing ${genre} songs... (In a real app this would filter the list)`);
+            // Here you could filter songs by genre in a full version
+        }
+
+        // Initialize the page
+        window.onload = function() {
+            populateTrending();
+            populatePlaylists();
+            
+            // Auto play first song after 1 second (demo only)
+            setTimeout(() => {
+                // Uncomment to auto-play on load:
+                // playSong(songs[0]);
+            }, 1000);
+        };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            }
+        });
+    </script>
+</body>
+</html>
